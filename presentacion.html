@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Optimización de Paneles Solares · Iztapalapa / Iztacalco</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+
+<style>
+:root{--text:#e8eef8;--muted:#9fb0c8;--cyan:#51d7e8;--sun:#ffc86b;--green:#5de0ad;--red:#ff7788;--line:rgba(148,197,255,.22)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#060b19;color:var(--text);font-family:Inter,"Segoe UI",system-ui,sans-serif}
+#bg{position:fixed;inset:0;z-index:0;background:linear-gradient(160deg,#060b19,#0f172a)}
+#prog{position:fixed;top:0;left:0;height:4px;width:0;z-index:20;background:linear-gradient(90deg,var(--cyan),var(--sun));transition:width .5s}
+.slide{position:fixed;inset:0;z-index:1;padding:5vh 6vw 12vh;display:flex;flex-direction:column;justify-content:center;gap:2.2vh;opacity:0;visibility:hidden;transform:translateX(40px) scale(.98);transition:all .6s cubic-bezier(.2,.8,.2,1)}
+.slide.on{opacity:1;visibility:visible;transform:none}
+.slide.past{transform:translateX(-40px) scale(.98)}
+.kick{color:var(--cyan);font-size:clamp(11px,1.3vw,16px);letter-spacing:.2em;text-transform:uppercase;font-weight:600}
+h1{font-size:clamp(30px,5.4vw,76px);line-height:1.05;background:linear-gradient(90deg,#fff,var(--sun));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:clamp(22px,3.4vw,46px);line-height:1.1}
+h3{font-size:clamp(14px,1.7vw,22px);color:var(--sun);margin-bottom:.5vh}
+p,li{font-size:clamp(12px,1.55vw,20px);line-height:1.5;color:#d6e0f0}
+ul{padding-left:1.1em}li{margin:.4vh 0}
+b{color:#fff}.m{color:var(--muted)}small,.ref{font-size:clamp(10px,1.1vw,14px);color:var(--muted)}
+.card{background:rgba(255,255,255,.06);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:18px;padding:2vh 1.6vw;box-shadow:0 10px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12)}
+.g{display:grid;gap:1.4vw}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
+.big{font-size:clamp(20px,2.6vw,38px);text-align:center;padding:3vh 1vw}
+.n{font-size:clamp(20px,3vw,44px);font-weight:800;color:var(--sun)}
+.tag{display:inline-block;padding:.3vh .8vw;border:1px solid var(--cyan);border-radius:99px;color:var(--cyan);font-size:clamp(10px,1.1vw,14px)}
+.btn{display:inline-block;margin-top:1vh;padding:1.2vh 2vw;border-radius:99px;border:0;cursor:pointer;font-weight:700;font-size:clamp(13px,1.5vw,19px);color:#06101f;background:linear-gradient(90deg,var(--cyan),var(--sun));text-decoration:none;box-shadow:0 0 30px rgba(81,215,232,.35);transition:transform .2s}
+.btn:hover{transform:translateY(-2px) scale(1.03)}
+table{width:100%;border-collapse:collapse}th,td{padding:1.1vh .8vw;text-align:left;border-bottom:1px solid var(--line);font-size:clamp(11px,1.4vw,18px)}
+th{color:var(--cyan);font-size:clamp(10px,1.1vw,14px);text-transform:uppercase;letter-spacing:.1em}
+.up{color:var(--green)}.dn{color:var(--red)}
+.plot{position:absolute;inset:1vh}.pc{position:relative;min-height:38vh}.chip{display:inline-block;margin:0 .6vw 0 0;padding:.4vh .9vw;border-radius:99px;font-size:clamp(11px,1.25vw,16px);border:1px solid var(--line);background:rgba(255,255,255,.06)}.err{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--muted);padding:2vw}
+.stage{flex:1;min-height:0}
+/* Gráfica de sensibilidad hecha con CSS: funciona incluso sin Internet */
+#s8 h2{font-size:clamp(20px,3vw,40px);max-width:100%;overflow-wrap:anywhere}
+.bar-fallback{position:absolute;inset:0;padding:5vh 2vw 3vh;display:flex;flex-direction:column;justify-content:center;gap:3vh}
+.bar-title{font-size:clamp(13px,1.5vw,18px);color:var(--muted);text-align:center;margin-bottom:1vh}
+.bar-row{display:grid;grid-template-columns:minmax(105px,1fr) 3fr 64px;align-items:center;gap:12px}
+.bar-label{font-size:clamp(11px,1.2vw,15px);color:#d6e0f0}
+.bar-track{height:clamp(18px,3vh,28px);border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden}
+.bar-fill{height:100%;border-radius:99px;width:var(--w);background:var(--bar);box-shadow:0 0 16px color-mix(in srgb,var(--bar),transparent 55%)}
+.bar-value{font-size:clamp(12px,1.3vw,16px);font-weight:800;color:#fff;text-align:right}
+#nav{position:fixed;bottom:2.5vh;left:50%;transform:translateX(-50%);z-index:20;display:flex;gap:10px;align-items:center;padding:6px 12px;border-radius:99px;background:rgba(15,23,42,.65);backdrop-filter:blur(10px);border:1px solid var(--line);opacity:.55;transition:opacity .3s}
+#nav:hover{opacity:1}
+#nav button{background:none;border:0;color:var(--text);font-size:18px;cursor:pointer;padding:2px 10px;border-radius:8px}
+#nav button:hover{background:rgba(255,255,255,.12)}#cnt{font-size:14px;min-width:54px;text-align:center;color:var(--muted)}
+.sun{position:absolute;right:7vw;top:12vh;width:22vh;height:22vh;border-radius:50%;background:radial-gradient(circle,#ffe7a8,#ffb347 55%,transparent 72%);filter:blur(2px);animation:pulse 5s ease-in-out infinite;opacity:.85}
+@keyframes pulse{50%{transform:scale(1.12);opacity:1}}
+.slide.on .card,.slide.on h1,.slide.on h2{animation:up .7s both}.slide.on .card:nth-child(2){animation-delay:.12s}.slide.on .card:nth-child(3){animation-delay:.24s}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+</style></head><body>
+<canvas id="bg"></canvas><div id="prog"></div>
+
+<section class="slide" id="s1"><div class="sun"></div>
+<span class="kick">Proyecto de investigación · Cálculo multivariable</span>
+<h1>Optimización de Paneles Solares en Azoteas de la Zona Oriente de la CDMX</h1>
+<h2 style="color:var(--cyan);font-weight:400">Modelado Multivariable y Simulación Computacional</h2>
+<div><span class="tag">Iztapalapa / Iztacalco, CDMX · 19.357° N, −99.067° O</span> &nbsp; <span class="tag">Diciembre de 2026</span></div>
+<div><button class="btn" onclick="go(1)">Iniciar presentación →</button></div></section>
+
+<section class="slide" id="s2"><span class="kick">02 · Planteamiento del problema</span>
+<h2>Mucho sol, pero una ciudad que se calienta</h2>
+<div class="g g2">
+<div class="card"><h3>☀ Alto potencial solar</h3><p>La CDMX se ubica a ~19° N y <b>2,240 msnm</b>. A latitudes bajas, inclinar los módulos cerca de la latitud es un buen punto de partida para la producción anual.</p><small>Duffie & Beckman, 2013</small></div>
+<div class="card"><h3>🌡 Isla de Calor Urbana</h3><p>Jáuregui (1997) halló contrastes urbano-rurales positivos todo el año: ~<b>5 °C</b> al amanecer en época seca y <b>1–3 °C</b> al mediodía en meses húmedos. Araiza-Olivares (2022) verificó que la temperatura aumentó dentro del área urbana (1950–2010).</p></div></div>
+<div class="card"><h3>⚡ Penalización en eficiencia</h3><p>La potencia de un módulo cae de forma aproximadamente lineal con la temperatura de celda (Skoplaki & Palyvos, 2009a). <b>Pregunta:</b> ¿dónde de la azotea y cuándo del año se maximiza y minimiza la potencia aprovechable?</p></div></section>
+
+<section class="slide" id="s3"><span class="kick">03 · Datos abiertos y metodología</span>
+<h2>NASA POWER · <span style="color:var(--green)">CC BY 4.0</span></h2>
+<div class="g g3">
+<div class="card"><h3>Parámetros</h3><ul><li><b>ALLSKY_SFC_SW_DWN</b> · kWh/m²/día</li><li><b>ALLSKY_KT</b> · claridad (0–1)</li><li><b>T2M</b> · temperatura a 2 m (°C)</li></ul><small>Punto 19.357, −99.067 · sin autenticación</small></div>
+<div class="card"><h3>Limpieza de datos</h3><ul><li>Valor nulo <b>−999 → NaN</b>; huecos ≤ 3 días interpolados</li><li><b>Filtro IQR</b> (×1.5) solo en temperatura</li><li>Radiación: solo se descartan valores imposibles → <b>se conservan días nublados</b></li></ul></div>
+<div class="card"><h3>Discretización en Python</h3><ul><li><b>NumPy</b> y <b>SciPy</b></li><li>Malla <b>201 × 201</b> (paso 0.05 m)</li><li><code>np.gradient</code> · Simpson anidado · <code>dblquad</code> · <code>optimize.root</code></li></ul></div></div>
+<p class="m">α = media de ALLSKY_KT · temperatura de celda con NOCT simplificado (Skoplaki & Palyvos, 2009b).</p></section>
+
+<section class="slide" id="s4"><span class="kick">04 · Modelo matemático multivariable</span>
+<div class="card big" style="font-size:clamp(16px,2.5vw,36px)">\(R(x,y,T,\alpha )=\alpha \cdot I_{\max }\cdot [1-\beta (T-T_{\text{ref}})]\cdot [1-a(x-x_{0})^{2}+b(y-y_{0})^{2}]\)</div>
+<div class="g g3">
+<div class="card"><h3>📍 Posición (x, y)</h3><p>Coordenadas en la azotea de 10 m × 10 m, \(0\le x,y\le 10\). Factor espacial cuadrático centrado en \((x_0,y_0)=(5,5)\).</p></div>
+<div class="card"><h3>🌡 Temperatura (T)</h3><p>Se aproxima con T2M; pérdida lineal con \(\beta=0.004\ \text{°C}^{-1}\) y \(T_{\text{ref}}=25\,°\text{C}\).</p></div>
+<div class="card"><h3>☁ Índice α</h3><p>Claridad atmosférica, \(\alpha\in[0,1]\), tomada de ALLSKY_KT. Con \(I_{\max}=1000\ \text{W/m}^2\), \(a=0.002\), \(b=0.001\).</p></div></div></section>
+
+<section class="slide" id="s5"><span class="kick">05 · Puntos críticos y matriz Hessiana</span>
+<h2>Demostración de un punto de silla</h2>
+<div class="g g2">
+<div class="card"><h3>① Gradiente</h3><p>Con \(K=\alpha I_{\max}[1-\beta(T-T_{\text{ref}})]=690.0\ \text{W/m}^2\):</p>
+<p>\(\nabla R=\big(-2aK(x-x_0),\ 2bK(y-y_0)\big)=\mathbf{0}\)</p></div>
+<div class="card"><h3>② Punto estacionario</h3><p>\((x_0,y_0)=(5,5)\), con</p><p class="n">R = K = 690.0 W/m²</p></div>
+<div class="card"><h3>③ Matriz Hessiana</h3><p>\(H=\begin{pmatrix}-2aK&0\\0&2bK\end{pmatrix}=\operatorname{diag}(-2.76,\ 1.38)\)</p></div>
+<div class="card"><h3>④ Criterio de la segunda derivada</h3><p>\(\det H=(-2.76)(1.38)=\mathbf{-3.81<0}\)</p><p><b>Punto de silla:</b> cóncava en x, convexa en y. No hay extremos interiores; los extremos están en la <b>frontera</b>.</p></div></div></section>
+
+<section class="slide" id="s6"><span class="kick">06 · Visualización 3D interactiva</span>
+<h2>Punto de silla de R(x, y) <small>· arrastra para rotar · rueda para zoom</small></h2>
+<div class="card stage pc" style="padding:0"><div id="p3d" class="plot"></div></div>
+<div><span class="chip">◆ Punto de silla (5, 5): 690.0 W/m²</span><span class="chip up">▲ Máximos (5, 0) y (5, 10): 707.3 W/m²</span><span class="chip dn">▼ Mínimos (0, 5) y (10, 5): 655.5 W/m²</span><span class="chip">Cóncava en x · convexa en y</span></div>
+<div class="card" style="padding:1.2vh 1.5vw"><p><b>¿Cómo se interpreta?</b> La superficie sube al alejarse del centro en la dirección <b>y</b> y baja al alejarse en la dirección <b>x</b>. Por eso el centro es un punto de silla, no un máximo ni un mínimo. Los valores extremos indicados pertenecen a la frontera de la azotea y corresponden al modelo matemático.</p></div></section>
+
+<section class="slide" id="s7"><span class="kick">07 · Respuesta central</span>
+<h2>Máximos y mínimos en la zona oriente</h2>
+<div class="card"><table>
+<tr><th>Caso</th><th>Ubicación</th><th>Valor</th><th>vs. centro</th></tr>
+<tr><td>Máximo en frontera</td><td>Bordes y = 0 y y = 10 del modelo (5, 0) y (5, 10)</td><td><b>707.3 W/m²</b></td><td class="up">+2.5 %</td></tr>
+<tr><td>Mínimo en frontera</td><td>Bordes laterales (0, 5) y (10, 5)</td><td><b>655.5 W/m²</b></td><td class="dn">−5.0 %</td></tr>
+<tr><td>Pico climático anual</td><td>Abril · \(\alpha\approx0.88\) (NASA POWER)</td><td><b>&gt; 830 W/m²</b></td><td class="m">despejado</td></tr>
+<tr><td>Mínimo climático anual</td><td>Diciembre · \(\alpha\approx0.45\)</td><td><b>~ 430 W/m²</b></td><td class="m">nublado</td></tr></table></div>
+<div class="card" style="text-align:center"><p>Potencia total integrada: \(\displaystyle\iint_A R\,dA=\mathbf{68.43\ kW}\) instantáneos <span class="m">(Simpson y cuadratura doble)</span></p></div></section>
+
+<section class="slide" id="s8"><span class="kick">08 · Sensibilidad y discusión</span>
+<h2>¿Qué factor pesa más? <span style="color:var(--sun)">α &gt; T &gt; posición</span></h2>
+<div class="g g2" style="flex:1;min-height:0">
+<div style="display:flex;flex-direction:column;gap:1vh;min-height:0">
+<div class="card pc" style="padding:0;flex:1;min-height:30vh"><div class="bar-fallback" role="img" aria-label="Gráfica de barras: posición menos 5 por ciento, temperatura menos 8 por ciento, claridad atmosférica menos 13.3 por ciento"><div class="bar-title">Pérdida de potencia por factor (%)</div><div class="bar-row"><div class="bar-label">Posición (x, y)</div><div class="bar-track"><div class="bar-fill" style="--w:33.33%;--bar:#6b9cff"></div></div><div class="bar-value">−5.0 %</div></div><div class="bar-row"><div class="bar-label">Temperatura (T)</div><div class="bar-track"><div class="bar-fill" style="--w:53.33%;--bar:#ffbd69"></div></div><div class="bar-value">−8.0 %</div></div><div class="bar-row"><div class="bar-label">Índice α</div><div class="bar-track"><div class="bar-fill" style="--w:88.67%;--bar:#ff7788"></div></div><div class="bar-value">−13.3 %</div></div></div></div>
+<div class="card" style="padding:1vh 1.2vw"><p><b>Escenarios comparados:</b> posición: del centro al borde lateral (−5 %); temperatura: de 25 a 45 °C (−8 %); claridad: α de 0.75 a 0.65 (−13.3 %). Son cambios relativos respecto a esas condiciones base, no mediciones independientes de toda la ciudad.</p></div></div>
+<div style="display:flex;flex-direction:column;gap:1.4vw">
+<div class="card"><h3 class="up">✔ Ventajas</h3><ul><li>Explicable y rápido de explorar</li><li>Muestra analíticamente dónde están los extremos</li><li>Entradas abiertas (NASA POWER, CC BY 4.0) y reproducibles</li><li>R crece linealmente con α: la claridad atmosférica es la palanca principal</li></ul></div>
+<div class="card"><h3 class="dn">⚠ Limitaciones</h3><ul><li>No modela sombras de edificios vecinos</li><li>Resolución de malla (0.05 m) y datos de 1° × 1°</li><li>Parámetros espaciales ilustrativos; T real de celda &gt; T2M</li><li>T y α se suponen constantes en el espacio</li></ul></div></div></div></section>
+
+<section class="slide" id="s9"><span class="kick">09 · Conclusiones y demostración</span>
+<h2>Tres hallazgos</h2>
+<div class="g g3">
+<div class="card"><span class="n">1</span><p>El modelo tiene un <b>punto de silla</b> en el centro (det H = −3.81): los extremos viven en la frontera.</p></div>
+<div class="card"><span class="n">2</span><p>La densidad de potencia varía <b>656–707 W/m²</b> (−5.0 % a +2.5 %); total ≈ <b>68.4 kW</b>.</p></div>
+<div class="card"><span class="n">3</span><p>Domina la <b>claridad α</b> (−13.3 % por Δα = −0.10), luego T (−8 %) y posición (−5 %).</p></div></div>
+<div class="card ref"><b>Referencias clave (APA)</b><br>Araiza-Olivares, G. A. (2022). La isla de calor en la Ciudad de México. <i>Revista Geográfica de América Central, 69</i>(2), 415–436.<br>Jáuregui, E. (1997). Heat island development in Mexico City. <i>Atmospheric Environment, 31</i>(22), 3821–3831.<br>Skoplaki, E., & Palyvos, J. A. (2009a). On the temperature dependence of photovoltaic module electrical performance. <i>Solar Energy, 83</i>(5), 614–624.<br>Duffie, J. A., & Beckman, W. A. (2013). <i>Solar engineering of thermal processes</i> (4.ª ed.). Wiley.<br>NASA Langley Research Center. (s. f.). <i>POWER</i> [Conjunto de datos]. https://power.larc.nasa.gov/<br><small>Nota: agrega la referencia bibliográfica exacta de Skoplaki y Palyvos (2009b), citada en la metodología, antes de entregar.</small></div>
+<div style="text-align:center"><a class="btn" href="index.html" target="_blank">🚀 Abrir Simulador Interactivo (index.html)</a></div></section>
+
+<div id="nav"><button onclick="go(-1)" title="Anterior">←</button><span id="cnt"></span><button onclick="go(1)" title="Siguiente">→</button><button onclick="fs()" title="Pantalla completa (F)">⛶</button></div>
+
+<script>
+const S=[...document.querySelectorAll('.slide')],N=S.length;let cur=0,done={};
+function show(i){cur=Math.max(0,Math.min(N-1,i));S.forEach((s,k)=>{s.classList.toggle('on',k===cur);s.classList.toggle('past',k<cur)});
+prog.style.width=((cur+1)/N*100)+'%';cnt.textContent=(cur+1)+' / '+N;history.replaceState(null,'','#'+(cur+1));
+if(cur===5)setTimeout(plot3d,700)}
+function go(d){show(cur+d)}
+function fs(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='PageDown')go(1);else if(e.key==='ArrowLeft'||e.key==='PageUp')go(-1);
+else if(e.key==='F11'||e.key==='f'||e.key==='F'){e.preventDefault();fs()}else if(e.key==='Home')show(0);else if(e.key==='End')show(N-1)});
+addEventListener('resize',()=>{if(done.p3d)drawSurface()});
+let surfaceCanvas=null, surfaceCtx=null, yaw=-0.72, pitch=0.62, zoom=1, drag=null;
+function plot3d(){
+ const host=document.getElementById('p3d'); if(done.p3d){drawSurface();return;} done.p3d=1;
+ host.innerHTML='<canvas id="surface3d" aria-label="Superficie tridimensional con punto de silla" style="width:100%;height:100%;display:block;touch-action:none;cursor:grab"></canvas>';
+ surfaceCanvas=document.getElementById('surface3d'); surfaceCtx=surfaceCanvas.getContext('2d');
+ surfaceCanvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};surfaceCanvas.setPointerCapture(e.pointerId);surfaceCanvas.style.cursor='grabbing'});
+ surfaceCanvas.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-drag.x)*.008;pitch=Math.max(.18,Math.min(1.35,pitch+(e.clientY-drag.y)*.006));drag={x:e.clientX,y:e.clientY};drawSurface()});
+ ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>surfaceCanvas.addEventListener(ev,()=>{drag=null;surfaceCanvas.style.cursor='grab'}));
+ surfaceCanvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.65,Math.min(1.8,zoom*(e.deltaY<0?1.08:.92)));drawSurface()},{passive:false});
+ drawSurface();
+}
+function drawSurface(){
+ if(!surfaceCanvas||!surfaceCtx)return;
+ const rect=surfaceCanvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2),w=Math.max(1,rect.width),h=Math.max(1,rect.height);
+ surfaceCanvas.width=Math.round(w*dpr);surfaceCanvas.height=Math.round(h*dpr);const c=surfaceCtx;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
+ const K=690,a=.002,b=.001,cx=w*.5,cy=h*.53,scale=Math.min(w*.057,h*.105)*zoom;
+ function project(x,y,z){let X=(x-5)/5,Y=(y-5)/5,Z=(z-690)/18;let xr=X*Math.cos(yaw)-Y*Math.sin(yaw),yr=X*Math.sin(yaw)+Y*Math.cos(yaw);let yp=yr*Math.cos(pitch)-Z*Math.sin(pitch);return {x:cx+xr*scale,y:cy-yp*scale,depth:yr*Math.sin(pitch)+Z*Math.cos(pitch)}}
+ function val(x,y){return K*(1-a*(x-5)**2+b*(y-5)**2)}
+ const tris=[],n=28;
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+  let x0=i*10/n,x1=(i+1)*10/n,y0=j*10/n,y1=(j+1)*10/n;
+  let q=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]].map(([x,y])=>project(x,y,val(x,y)));
+  tris.push({p:[q[0],q[1],q[2]],d:(q[0].depth+q[1].depth+q[2].depth)/3,v:(val(x0,y0)+val(x1,y0)+val(x1,y1))/3});
+  tris.push({p:[q[0],q[2],q[3]],d:(q[0].depth+q[2].depth+q[3].depth)/3,v:(val(x0,y0)+val(x1,y1)+val(x0,y1))/3});
+ }
+ tris.sort((a,b)=>a.d-b.d);
+ for(const t of tris){let r=Math.max(0,Math.min(1,(t.v-655.5)/(707.25-655.5))),hue=205-r*165;c.beginPath();c.moveTo(t.p[0].x,t.p[0].y);t.p.slice(1).forEach(p=>c.lineTo(p.x,p.y));c.closePath();c.fillStyle=`hsla(${hue},75%,${43+r*12}%,.9)`;c.fill();c.strokeStyle='rgba(220,240,255,.2)';c.lineWidth=.55;c.stroke();}
+ c.strokeStyle='rgba(225,240,255,.35)';c.lineWidth=1;
+ for(let k=0;k<=10;k+=2)for(const fixed of ['x','y']){c.beginPath();for(let t=0;t<=40;t++){let u=t/4,x=fixed==='x'?k:u,y=fixed==='y'?k:u,p=project(x,y,val(x,y));t?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y)}c.stroke();}
+ const pts=[{x:5,y:5,z:690,color:'#fff',label:'Punto de silla (5, 5) · 690.0'},{x:5,y:0,z:707.25,color:'#5de0ad'},{x:5,y:10,z:707.25,color:'#5de0ad'},{x:0,y:5,z:655.5,color:'#ff7788'},{x:10,y:5,z:655.5,color:'#ff7788'}];
+ for(const pt of pts){let p=project(pt.x,pt.y,pt.z);c.beginPath();c.arc(p.x,p.y,pt.x===5&&pt.y===5?6:4.5,0,Math.PI*2);c.fillStyle=pt.color;c.fill();c.strokeStyle='#07111f';c.lineWidth=2;c.stroke();if(pt.label){c.font='600 13px Segoe UI';c.fillStyle='#fff';c.fillText(pt.label,p.x+10,p.y-12)}}
+ c.font='12px Segoe UI';c.fillStyle='rgba(220,232,248,.9)';c.fillText('y (m)',w-55,h-20);c.fillText('x (m)',18,h-20);c.fillText('R (W/m²)',18,22);c.fillStyle='rgba(159,176,200,.9)';c.fillText('Arrastra para rotar · rueda para acercar o alejar',Math.max(12,w/2-145),h-18);
+}
+// Fondo animado: nodos luminosos + ondas solares
+const cv=bg,ctx=cv.getContext('2d');let W,H,P=[];
+function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight;P=[...Array(Math.round(W*H/16000))].map(()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3}))}
+addEventListener('resize',rs);rs();let t=0;
+(function f(){t+=.004;ctx.clearRect(0,0,W,H);
+for(let k=0;k<3;k++){ctx.beginPath();ctx.strokeStyle=`rgba(255,200,107,${.07-k*.015})`;ctx.lineWidth=2;
+for(let x=0;x<=W;x+=12){const y=H*(.72+k*.07)+Math.sin(x*.004+t*(1+k*.4)+k)*28+Math.sin(x*.011-t*2)*10;x?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()}
+P.forEach(p=>{p.x=(p.x+p.vx+W)%W;p.y=(p.y+p.vy+H)%H});
+for(let i=0;i<P.length;i++){for(let j=i+1;j<P.length;j++){const d=Math.hypot(P[i].x-P[j].x,P[i].y-P[j].y);if(d<130){ctx.strokeStyle=`rgba(81,215,232,${.18*(1-d/130)})`;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(P[i].x,P[i].y);ctx.lineTo(P[j].x,P[j].y);ctx.stroke()}}
+ctx.fillStyle='rgba(160,230,255,.75)';ctx.shadowColor='#51d7e8';ctx.shadowBlur=8;ctx.beginPath();ctx.arc(P[i].x,P[i].y,1.8,0,7);ctx.fill();ctx.shadowBlur=0}
+requestAnimationFrame(f)})();
+addEventListener('load',()=>{if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false});
+show((parseInt(location.hash.slice(1))||1)-1)});
+</script></body></html>

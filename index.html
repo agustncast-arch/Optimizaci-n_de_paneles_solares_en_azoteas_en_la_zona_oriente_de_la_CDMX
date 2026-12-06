@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d19">
+<title>SolarLab | Optimización de paneles solares</title>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<script>
+window.MathJax = { tex: {inlineMath: [['\\(','\\)'], ['$', '$']], displayMath: [['\\[','\\]']] }, svg: {fontCache:'global'} };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<style>
+:root{--bg:#080d19;--panel:rgba(18,27,45,.78);--panel2:#111d31;--line:rgba(148,163,184,.16);--text:#e8eef8;--muted:#91a0b8;--cyan:#51d7e8;--blue:#6b9cff;--green:#5de0ad;--orange:#ffbd69;--red:#ff7788;--shadow:0 18px 50px rgba(0,0,0,.28)}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#142641 0,transparent 38%),radial-gradient(ellipse at 95% 20%,#17223b 0,transparent 30%),var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+button,input{font:inherit}.app{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:100vh}.sidebar{padding:24px 18px;border-right:1px solid var(--line);background:rgba(7,13,25,.78);backdrop-filter:blur(20px);position:sticky;top:0;height:100vh;overflow:auto}.brand{display:flex;align-items:center;gap:12px;margin:0 0 26px}.brandmark{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#49d5df,#567dff);display:grid;place-items:center;color:#07101e;font-size:22px;font-weight:900;box-shadow:0 8px 25px #4bd4e455}.brand h1{font-size:17px;margin:0;letter-spacing:.5px}.brand small{color:var(--muted);display:block;font-size:11px}.section-label{color:#70819b;text-transform:uppercase;letter-spacing:1.5px;font-size:10px;font-weight:800;margin:22px 0 10px}.scenario-list{display:grid;gap:8px}.scenario{width:100%;text-align:left;border:1px solid var(--line);background:rgba(255,255,255,.025);color:var(--text);padding:11px 12px;border-radius:12px;cursor:pointer;transition:.2s}.scenario:hover,.scenario.active{border-color:#51d7e888;background:#51d7e812;transform:translateY(-1px)}.scenario b{display:block;font-size:12px}.scenario span{display:block;color:var(--muted);font-size:10px;margin-top:3px}.control{padding:13px 0;border-bottom:1px solid var(--line)}.control-head{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:12px}.control-head output{color:var(--cyan);font-variant-numeric:tabular-nums;font-weight:700}.control input{width:100%;margin:13px 0 4px;accent-color:var(--cyan);cursor:pointer}.range{display:flex;justify-content:space-between;color:#687a95;font-size:10px}.side-note{color:#7888a1;font-size:10px;margin-top:18px;line-height:1.6}.main{padding:28px clamp(16px,3vw,42px) 40px;min-width:0;max-width:1800px;width:100%;margin:auto}.topbar{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:24px}.eyebrow{color:var(--cyan);text-transform:uppercase;letter-spacing:2px;font-size:10px;font-weight:800}.topbar h2{font-size:clamp(23px,3vw,34px);letter-spacing:-1px;margin:5px 0}.subtitle{color:var(--muted);max-width:760px;font-size:12px}.top-actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid var(--line);background:#18253a;color:var(--text);padding:9px 13px;border-radius:10px;cursor:pointer;font-size:11px;font-weight:700;transition:.2s}.btn:hover{border-color:#51d7e8aa;background:#1d3049}.btn.primary{background:linear-gradient(135deg,#4cd4df,#6395ff);color:#061321;border:0}.btn.danger{color:#ff9aa7}.statusline{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px;margin-bottom:18px}.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green)}.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:16px}.metric,.panel{background:linear-gradient(145deg,rgba(23,35,56,.88),rgba(13,22,38,.82));border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow);backdrop-filter:blur(16px)}.metric{padding:15px;min-width:0}.metric-label{color:var(--muted);font-size:10px;min-height:28px}.metric-value{font-size:clamp(17px,2vw,24px);font-weight:800;letter-spacing:-.6px;font-variant-numeric:tabular-nums;white-space:nowrap}.metric-unit{color:#8293ac;font-size:10px;margin-left:3px}.metric-foot{color:#72839c;font-size:9px;margin-top:5px}.grid-two{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,.85fr);gap:14px;margin-bottom:14px}.panel{padding:17px;min-width:0}.panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}.panel h3{margin:0;font-size:14px}.panel-sub{color:var(--muted);font-size:10px;margin-top:3px}.tag{border:1px solid #51d7e844;color:var(--cyan);padding:4px 8px;border-radius:99px;font-size:9px;white-space:nowrap}.formula{background:rgba(3,10,22,.45);border:1px solid var(--line);border-radius:12px;padding:14px;overflow:auto;font-size:13px;margin:10px 0}.hessian-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:12px}.hess{padding:11px;border-radius:11px;background:#0a1425;border:1px solid var(--line)}.hess span{display:block;color:var(--muted);font-size:10px}.hess strong{display:block;font-size:16px;margin-top:4px;font-variant-numeric:tabular-nums}.saddle{margin-top:12px;padding:11px;border:1px solid #5de0ad55;background:#5de0ad10;border-radius:11px;color:#83ecc3;font-size:11px;font-weight:700}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0 12px}.tab{padding:9px 13px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;font-size:11px}.tab.active{background:#51d7e817;border-color:#51d7e877;color:var(--cyan)}.chart-panel{padding:10px}.chart{width:100%;height:510px}.chart.small{height:330px}.chart.dual{height:360px}.chart-wrap{min-width:0}.chart-note{color:var(--muted);font-size:10px;padding:0 8px 8px}.export-row{display:flex;gap:8px;flex-wrap:wrap}.bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.info-list{margin:8px 0 0;padding-left:18px;color:var(--muted);font-size:11px}.info-list li{margin:6px 0}.footnote{color:#71819a;font-size:10px;margin:18px 2px 0;line-height:1.7}.hidden{display:none!important}.playtime{color:var(--cyan);font-variant-numeric:tabular-nums;font-weight:700}.pill{font-size:10px;padding:4px 8px;border-radius:99px;background:#ffffff0b;color:var(--muted)}.notice{border:1px solid #ffbd6944;background:#ffbd690d;color:#e8c58d;border-radius:12px;padding:11px 13px;font-size:10px;margin:14px 0}.mobile-toggle{display:none}
+@media(max-width:1150px){.cards{grid-template-columns:repeat(3,1fr)}.grid-two{grid-template-columns:1fr}.chart{height:460px}}
+@media(max-width:760px){.app{display:block}.sidebar{position:relative;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:16px}.brand{margin-bottom:12px}.scenario-list{grid-template-columns:1fr 1fr}.section-label{margin-top:14px}.main{padding:20px 13px 30px}.topbar{display:block}.top-actions{margin-top:13px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.metric{padding:12px}.metric:last-child{grid-column:span 2}.chart{height:390px}.chart.small,.chart.dual{height:310px}.bottom-grid{grid-template-columns:1fr}.panel{padding:13px}.hessian-grid{gap:7px}}
+@media(max-width:390px){.scenario-list{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}.metric-value{font-size:17px}.chart{height:350px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="brandmark">☀</div><div><h1>SOLARLAB</h1><small>SIMULADOR CIENTÍFICO · CDMX</small></div></div>
+  <div class="section-label">Escenarios climáticos</div>
+  <div class="scenario-list">
+    <button class="scenario active" data-scenario="clear"><b>☀ Día despejado · Abril</b><span>Alta irradiancia · 31 °C</span></button>
+    <button class="scenario" data-scenario="cloudy"><b>☁ Día nublado · Julio</b><span>Irradiancia moderada · 25 °C</span></button>
+    <button class="scenario" data-scenario="heat"><b>♨ Isla de calor vespertina</b><span>Temperatura elevada · 38 °C</span></button>
+    <button class="scenario" data-scenario="stc"><b>◎ Condiciones estándar (STC)</b><span>1000 W/m² · 25 °C</span></button>
+  </div>
+  <div class="section-label">Parámetros de simulación</div>
+  <div class="control"><div class="control-head"><label for="alpha">Índice de radiación α</label><output id="alphaOut">0.82</output></div><input id="alpha" type="range" min=".10" max="1" step=".01" value=".82"><div class="range"><span>0.10</span><span>1.00</span></div></div>
+  <div class="control"><div class="control-head"><label for="temp">Temperatura de celda T</label><output id="tempOut">31 °C</output></div><input id="temp" type="range" min="15" max="65" step=".5" value="31"><div class="range"><span>15 °C</span><span>65 °C</span></div></div>
+  <div class="control"><div class="control-head"><label for="lx">Largo de azotea Lx</label><output id="lxOut">12.0 m</output></div><input id="lx" type="range" min="4" max="20" step=".5" value="12"><div class="range"><span>4 m</span><span>20 m</span></div></div>
+  <div class="control"><div class="control-head"><label for="ly">Ancho de azotea Ly</label><output id="lyOut">10.0 m</output></div><input id="ly" type="range" min="4" max="20" step=".5" value="10"><div class="range"><span>4 m</span><span>20 m</span></div></div>
+  <div class="section-label">Ciclo solar diurno</div>
+  <div style="display:flex;gap:8px;align-items:center"><button class="btn primary" id="playBtn">▶ Iniciar</button><button class="btn" id="resetBtn">↺ Reiniciar</button><span class="playtime" id="clock">07:00</span></div>
+  <p class="side-note">El ciclo ilustrativo recorre de 07:00 a 18:00. Los controles α y T se actualizan suavemente; puedes pausar para inspeccionar un instante.</p>
+</aside>
+<main class="main">
+  <header class="topbar">
+    <div><div class="eyebrow">Investigación · Energía solar urbana</div><h2>Optimización de paneles solares en azoteas</h2><div class="subtitle">Zona Oriente de la Ciudad de México · Iztapalapa / Iztacalco. Explorador multivariable de radiación, temperatura y geometría de cubierta.</div></div>
+    <div class="top-actions"><button class="btn" id="csvBtn">↓ Exportar CSV</button><button class="btn" id="pngBtn">▧ Exportar PNG</button></div>
+  </header>
+  <div class="statusline"><span class="dot"></span><span id="statusText">Modelo activo · parámetros base cargados</span><span class="pill">Cálculo en navegador</span></div>
+  <section class="cards">
+    <div class="metric"><div class="metric-label">Potencia central K</div><div class="metric-value" id="central">—<span class="metric-unit">W/m²</span></div><div class="metric-foot">Evaluada en (x₀, y₀)</div></div>
+    <div class="metric"><div class="metric-label">Máximo en frontera</div><div class="metric-value" id="maxB">—<span class="metric-unit">W/m²</span></div><div class="metric-foot" id="maxLoc">—</div></div>
+    <div class="metric"><div class="metric-label">Mínimo en frontera</div><div class="metric-value" id="minB">—<span class="metric-unit">W/m²</span></div><div class="metric-foot" id="minLoc">—</div></div>
+    <div class="metric"><div class="metric-label">Potencia total integrada</div><div class="metric-value" id="total">—<span class="metric-unit">kW</span></div><div class="metric-foot">Doble integral sobre azotea</div></div>
+    <div class="metric"><div class="metric-label">Energía diaria estimada</div><div class="metric-value" id="energy">—<span class="metric-unit">kWh/día</span></div><div class="metric-foot">Integración del ciclo 07:00–18:00</div></div>
+  </section>
+  <section class="grid-two">
+    <div class="panel">
+      <div class="panel-head"><div><h3>Modelo matemático multivariable</h3><div class="panel-sub">Función de respuesta espacial R(x,y,T,α)</div></div><span class="tag">MODELO BASE</span></div>
+      <div class="formula">\[R=K[1-a(x-x_0)^2+b(y-y_0)^2]\]</div>
+      <div class="formula">\[K=\alpha I_{\max}[1-\beta(T-T_{ref})]\]</div>
+      <div class="panel-sub">Parámetros constantes: Imax = 1000 W/m² · β = 0.004 °C⁻¹ · Tref = 25 °C · a = 0.002 m⁻² · b = 0.001 m⁻²</div>
+      <div class="panel-sub" style="margin-top:9px" id="centerText">Centro dinámico: (x₀, y₀) = (Lx/2, Ly/2)</div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><div><h3>Auditoría de matriz Hessiana</h3><div class="panel-sub">Segundas derivadas y clasificación local</div></div><span class="tag">EN VIVO</span></div>
+      <div class="hessian-grid">
+        <div class="hess"><span>Rxx</span><strong id="rxx">—</strong></div><div class="hess"><span>Ryy</span><strong id="ryy">—</strong></div>
+        <div class="hess"><span>Rxy</span><strong id="rxy">0.000</strong></div><div class="hess"><span>det(H)</span><strong id="detH">—</strong></div>
+      </div>
+      <div class="saddle" id="saddle">✓ Punto de silla confirmado en (x₀, y₀)</div>
+      <div class="panel-sub" style="margin-top:9px">H = [[Rxx, Rxy], [Rxy, Ryy]] · det(H) = −4abK²</div>
+    </div>
+  </section>
+  <div class="tabs">
+    <button class="tab active" data-tab="surface">01 · Superficie 3D</button>
+    <button class="tab" data-tab="heat">02 · Mapa 2D + gradiente</button>
+    <button class="tab" data-tab="slices">03 · Cortes y sensibilidad</button>
+  </div>
+  <section id="surfaceTab" class="panel chart-panel">
+    <div class="panel-head"><div><h3>Superficie de respuesta y contornos proyectados</h3><div class="panel-sub">Explora la geometría de silla de montar · arrastra para rotar · rueda para zoom</div></div><span class="tag">PLOTLY 3D</span></div>
+    <div id="surfacePlot" class="chart"></div><div class="chart-note">El punto central se marca en la superficie. Los puntos de frontera indican el máximo y mínimo sobre el perímetro de la azotea.</div>
+  </section>
+  <section id="heatTab" class="panel chart-panel hidden">
+    <div class="panel-head"><div><h3>Mapa de calor y campo vectorial ∇R</h3><div class="panel-sub">Flechas: dirección de máximo crecimiento energético</div></div><span class="tag">CAMPO GRADIENTE</span></div>
+    <div id="heatPlot" class="chart"></div><div class="chart-note">∇R = (−2aK(x−x₀), 2bK(y−y₀)). La longitud de las flechas se normaliza para facilitar la lectura direccional.</div>
+  </section>
+  <section id="slicesTab" class="panel chart-panel hidden">
+    <div class="panel-head"><div><h3>Cortes transversales ortogonales</h3><div class="panel-sub">Curvatura negativa en x y positiva en y, manteniendo la otra coordenada en el centro</div></div><span class="tag">SENSIBILIDAD</span></div>
+    <div id="slicePlot" class="chart dual"></div>
+  </section>
+  <section class="bottom-grid">
+    <div class="panel"><div class="panel-head"><div><h3>Parámetros y supuestos</h3><div class="panel-sub">Constantes y convenciones del cálculo</div></div></div>
+      <ul class="info-list"><li>El área rectangular se define como 0 ≤ x ≤ Lx y 0 ≤ y ≤ Ly.</li><li>El centro dinámico es (x₀,y₀) = (Lx/2,Ly/2).</li><li>La potencia total se obtiene por integración analítica de R sobre el área.</li><li>La energía diaria se estima integrando la potencia total durante el ciclo solar simulado.</li><li>El modelo matemático se aplica literalmente, sin truncar valores negativos.</li></ul>
+    </div>
+    <div class="panel"><div class="panel-head"><div><h3>Exportación y reproducibilidad</h3><div class="panel-sub">Guarda resultados de la configuración actual</div></div></div>
+      <p class="panel-sub" style="line-height:1.7">El CSV incluye metadatos, parámetros, métricas y la matriz espacial completa con coordenadas y valores de R. La exportación PNG utiliza alta resolución cuando Plotly está disponible.</p>
+      <div class="export-row"><button class="btn primary" id="csvBtn2">↓ Descargar matriz CSV</button><button class="btn" id="pngBtn2">▧ Descargar gráfica PNG</button></div>
+      <div class="notice">Nota de procedencia: los escenarios son perfiles ilustrativos de simulación inspirados en condiciones plausibles de la zona. No son registros observacionales ni una consulta en vivo a NASA POWER. Para validación científica, sustituye α y T por datos descargados y documentados de la fuente meteorológica.</div>
+    </div>
+  </section>
+  <p class="footnote">SOLARLAB · Herramienta académica de exploración matemática. Plotly.js y MathJax se cargan desde CDN; se requiere conexión a Internet para renderizar gráficas y ecuaciones. Los cálculos numéricos y controles se ejecutan localmente en el navegador.</p>
+</main>
+</div>
+<script>
+(() => {
+'use strict';
+const C = {Imax:1000,beta:.004,Tref:25,a:.002,b:.001};
+const $ = id => document.getElementById(id);
+const controls = {alpha:$('alpha'),temp:$('temp'),lx:$('lx'),ly:$('ly')};
+const scenarios = {
+ clear:{alpha:.82,temp:31,lx:12,ly:10,label:'Día despejado · Abril'},
+ cloudy:{alpha:.48,temp:25,lx:12,ly:10,label:'Día nublado típico · Julio'},
+ heat:{alpha:.72,temp:38,lx:12,ly:10,label:'Isla de calor vespertina'},
+ stc:{alpha:1,temp:25,lx:12,ly:10,label:'Condiciones estándar (STC)'}
+};
+let activeTab='surface',playing=false,animationFrame=null,solarHour=7,lastTick=0,latest=null;
+const fmt=(n,d=2)=>Number(n).toLocaleString('es-MX',{minimumFractionDigits:d,maximumFractionDigits:d});
+const val=id=>Number(controls[id].value);
+const R=(x,y,K,p)=>K*(1-p.a*(x-p.x0)**2+p.b*(y-p.y0)**2);
+function model(){
+ const alpha=val('alpha'),T=val('temp'),Lx=val('lx'),Ly=val('ly');
+ const p={alpha,T,Lx,Ly,x0:Lx/2,y0:Ly/2,...C};
+ const K=alpha*C.Imax*(1-C.beta*(T-C.Tref));
+ const corners=[[0,0],[0,Ly],[Lx,0],[Lx,Ly]].map(([x,y])=>({x,y,z:R(x,y,K,p)}));
+ // On the rectangular boundary, the maximum is at x=x0 and y=0 or Ly;
+ // the minimum is at x=0 or Lx and y=y0.
+ const maxBoundary=K*(1+C.b*(Ly/2)**2);
+ const minBoundary=K*(1-C.a*(Lx/2)**2);
+ const rxx=-2*C.a*K,ryy=2*C.b*K,det=rxx*ryy;
+ const integral=K*(Lx*Ly-C.a*Ly*Lx**3/12+C.b*Lx*Ly**3/12);
+ return {...p,K,corners,maxBoundary,minBoundary,rxx,ryy,rxy:0,det,integral,totalKW:integral/1000};
+}
+function dailyEnergy(p){
+ // Smooth daylight profile, zero at 07:00 and 18:00; peak around solar noon.
+ // Temperature rises toward afternoon. Trapezoidal integration in one-minute steps.
+ const steps=660,dt=11/steps;let sum=0,prev=0;
+ for(let i=0;i<=steps;i++){
+   const h=7+i*dt,u=(h-7)/11;
+   const daylight=Math.max(0,Math.sin(Math.PI*u));
+   const alpha=Math.max(.10,Math.min(1,p.alpha*(.12+.88*daylight)));
+   const temp=Math.max(15,Math.min(65,p.T-5+10*Math.sin(Math.PI*u/2)));
+   const K=alpha*C.Imax*(1-C.beta*(temp-C.Tref));
+   const area=K*(p.Lx*p.Ly-C.a*p.Ly*p.Lx**3/12+C.b*p.Lx*p.Ly**3/12);
+   if(i>0)sum+=(prev+area)/2*dt/1000;
+   prev=area;
+ }
+ return sum;
+}
+function updateOutputs(p){
+ $('alphaOut').textContent=fmt(p.alpha,2);$('tempOut').textContent=fmt(p.T,1)+' °C';
+ $('lxOut').textContent=fmt(p.Lx,1)+' m';$('lyOut').textContent=fmt(p.Ly,1)+' m';
+ $('central').innerHTML=fmt(p.K,2)+'<span class="metric-unit">W/m²</span>';
+ $('maxB').innerHTML=fmt(p.maxBoundary,2)+'<span class="metric-unit">W/m²</span>';
+ $('minB').innerHTML=fmt(p.minBoundary,2)+'<span class="metric-unit">W/m²</span>';
+ $('maxLoc').textContent=`(x₀, 0) o (x₀, Ly) · ${fmt(p.x0,1)} m`;
+ $('minLoc').textContent=`(0, y₀) o (Lx, y₀) · ${fmt(p.y0,1)} m`;
+ $('total').innerHTML=fmt(p.totalKW,3)+'<span class="metric-unit">kW</span>';
+ $('energy').innerHTML=fmt(dailyEnergy(p),2)+'<span class="metric-unit">kWh/día</span>';
+ $('centerText').textContent=`Centro dinámico: (x₀, y₀) = (${fmt(p.x0,2)}, ${fmt(p.y0,2)}) m`;
+ $('rxx').textContent=fmt(p.rxx,4);$('ryy').textContent=fmt(p.ryy,4);$('rxy').textContent=fmt(0,4);$('detH').textContent=fmt(p.det,5);
+ $('saddle').textContent=p.det<0?'✓ Punto de silla confirmado en (x₀, y₀) · det(H) < 0':'⚠ Revisar parámetros: det(H) no es negativo';
+}
+function linspace(a,b,n){return Array.from({length:n},(_,i)=>a+(b-a)*i/(n-1))}
+function makeSurface(p){
+ const xs=linspace(0,p.Lx,45),ys=linspace(0,p.Ly,45),z=ys.map(y=>xs.map(x=>R(x,y,p.K,p)));
+ const traces=[
+ {type:'surface',x:xs,y:ys,z,colorscale:'Viridis',showscale:true,colorbar:{title:'W/m²',tickfont:{color:'#b9c7da'}},contours:{z:{show:true,usecolormap:true,highlightcolor:'#fff',project:{z:true}}},lighting:{ambient:.75,diffuse:.8,specular:.25,roughness:.7},name:'R(x,y)'},
+ {type:'scatter3d',mode:'markers+text',x:[p.x0],y:[p.y0],z:[p.K],text:['Punto de silla'],textposition:'top center',marker:{size:6,color:'#fff',symbol:'diamond',line:{color:'#142238',width:2}},name:'Centro'},
+ {type:'scatter3d',mode:'markers',x:[p.x0,p.x0],y:[0,p.Ly],z:[p.maxBoundary,p.maxBoundary],marker:{size:5,color:'#5de0ad',symbol:'circle'},name:'Máximo frontera'},
+ {type:'scatter3d',mode:'markers',x:[0,p.Lx],y:[p.y0,p.y0],z:[p.minBoundary,p.minBoundary],marker:{size:5,color:'#ff7788',symbol:'diamond'},name:'Mínimo frontera'}
+ ];
+ Plotly.react('surfacePlot',traces,{paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{color:'#c5d1e2',size:10},margin:{l:0,r:0,t:8,b:0},scene:{bgcolor:'rgba(0,0,0,0)',xaxis:{title:'x (m)',gridcolor:'#29374c',zerolinecolor:'#45556d'},yaxis:{title:'y (m)',gridcolor:'#29374c',zerolinecolor:'#45556d'},zaxis:{title:'R (W/m²)',gridcolor:'#29374c'},camera:{eye:{x:1.55,y:1.55,z:1.1}}},legend:{orientation:'h',y:-.08},uirevision:'solar-surface'},{responsive:true,displaylogo:false});
+}
+function makeHeat(p){
+ const xs=linspace(0,p.Lx,65),ys=linspace(0,p.Ly,65),z=ys.map(y=>xs.map(x=>R(x,y,p.K,p)));
+ const qx=linspace(.8,p.Lx-.8,9),qy=linspace(.8,p.Ly-.8,7),u=[],v=[],xq=[],yq=[];
+ qy.forEach(y=>qx.forEach(x=>{let gx=-2*p.a*p.K*(x-p.x0),gy=2*p.b*p.K*(y-p.y0),m=Math.hypot(gx,gy)||1;xq.push(x);yq.push(y);u.push(gx/m);v.push(gy/m)}));
+ const traces=[{type:'contour',x:xs,y:ys,z,colorscale:'Plasma',contours:{coloring:'heatmap',showlabels:true,labelfont:{color:'#fff',size:9}},colorbar:{title:'W/m²',tickfont:{color:'#b9c7da'}},name:'R(x,y)'},
+ {type:'scatter',mode:'markers',x:xq,y:yq,marker:{opacity:0},showlegend:false,hoverinfo:'skip'},
+ {type:'scatter',mode:'markers',x:[p.x0],y:[p.y0],marker:{size:13,color:'#fff',symbol:'star',line:{color:'#142238',width:1}},name:'Punto de silla'},
+ {type:'scatter',mode:'markers',x:[p.x0,p.x0],y:[0,p.Ly],marker:{size:10,color:'#5de0ad',symbol:'triangle-up'},name:'Máximo frontera'},
+ {type:'scatter',mode:'markers',x:[0,p.Lx],y:[p.y0,p.y0],marker:{size:10,color:'#ff7788',symbol:'triangle-down'},name:'Mínimo frontera'}];
+ // Add vector field as annotations so arrows remain legible over the contour map.
+ const annotations=xq.map((x,i)=>({x:x+u[i]*.42,y:yq[i]+v[i]*.42,ax:x-u[i]*.12,ay:yq[i]-v[i]*.12,xref:'x',yref:'y',axref:'x',ayref:'y',showarrow:true,arrowhead:3,arrowsize:1.1,arrowwidth:1.3,arrowcolor:'#f4f8ff'}));
+ Plotly.react('heatPlot',traces,{paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{color:'#c5d1e2',size:10},margin:{l:55,r:20,t:10,b:45},xaxis:{title:'x (m)',gridcolor:'#29374c'},yaxis:{title:'y (m)',gridcolor:'#29374c',scaleanchor:'x',scaleratio:1},annotations,legend:{orientation:'h',y:-.17},uirevision:'solar-heat'},{responsive:true,displaylogo:false});
+}
+function makeSlices(p){
+ const dx=linspace(0,p.Lx,160),dy=linspace(0,p.Ly,160);
+ const zx=dx.map(x=>R(x,p.y0,p.K,p)),zy=dy.map(y=>R(p.x0,y,p.K,p));
+ const traces=[{x:dx,y:zx,type:'scatter',mode:'lines',name:'R(x, y₀)',line:{color:'#51d7e8',width:3}},
+ {x:[p.x0],y:[p.K],type:'scatter',mode:'markers',name:'Centro',marker:{color:'#fff',size:9,symbol:'diamond'}},
+ {x:dy,y:zy,type:'scatter',mode:'lines',name:'R(x₀, y)',xaxis:'x2',yaxis:'y2',line:{color:'#ffbd69',width:3}},
+ {x:[p.y0],y:[p.K],type:'scatter',mode:'markers',name:'Centro',xaxis:'x2',yaxis:'y2',marker:{color:'#fff',size:9,symbol:'diamond'}}];
+ Plotly.react('slicePlot',traces,{paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{color:'#c5d1e2',size:10},margin:{l:60,r:30,t:25,b:55},grid:{rows:1,columns:2,pattern:'independent'},xaxis:{title:'x (m)',gridcolor:'#29374c'},yaxis:{title:'R (W/m²)',gridcolor:'#29374c'},xaxis2:{title:'y (m)',gridcolor:'#29374c'},yaxis2:{title:'R (W/m²)',gridcolor:'#29374c'},legend:{orientation:'h',y:-.2},annotations:[{text:'Concavidad negativa (Rxx < 0)',xref:'paper',yref:'paper',x:.22,y:1.08,showarrow:false,font:{color:'#51d7e8'}},{text:'Concavidad positiva (Ryy > 0)',xref:'paper',yref:'paper',x:.78,y:1.08,showarrow:false,font:{color:'#ffbd69'}}],uirevision:'solar-slices'},{responsive:true,displaylogo:false});
+}
+function render(){
+ const p=model();latest=p;updateOutputs(p);
+ if(activeTab==='surface')makeSurface(p);if(activeTab==='heat')makeHeat(p);if(activeTab==='slices')makeSlices(p);
+}
+function setScenario(key){
+ const s=scenarios[key];if(!s)return;
+ Object.entries(s).forEach(([k,v])=>{if(controls[k])controls[k].value=v});
+ document.querySelectorAll('.scenario').forEach(b=>b.classList.toggle('active',b.dataset.scenario===key));
+ $('statusText').textContent='Escenario aplicado · '+s.label;stopCycle();render();
+}
+Object.values(controls).forEach(el=>el.addEventListener('input',()=>{document.querySelectorAll('.scenario').forEach(b=>b.classList.remove('active'));$('statusText').textContent='Parámetros modificados manualmente';render()}));
+document.querySelectorAll('.scenario').forEach(b=>b.addEventListener('click',()=>setScenario(b.dataset.scenario)));
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
+ activeTab=b.dataset.tab;document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t===b));
+ ['surface','heat','slices'].forEach(k=>$(k+'Tab').classList.toggle('hidden',k!==activeTab));render();
+}));
+function setClock(){const h=Math.floor(solarHour),m=Math.round((solarHour-h)*60);$('clock').textContent=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')}
+function cycleStep(ts){
+ if(!playing)return;if(!lastTick)lastTick=ts;const elapsed=Math.min((ts-lastTick)/1000,.1);lastTick=ts;
+ solarHour+=elapsed*0.42;if(solarHour>18)solarHour=7;
+ const u=(solarHour-7)/11,day=Math.max(0,Math.sin(Math.PI*u));
+ controls.alpha.value=Math.max(.1,Math.min(1,.12+.88*day));
+ controls.temp.value=Math.max(15,Math.min(65,22+16*Math.sin(Math.PI*u/2)));
+ setClock();render();animationFrame=requestAnimationFrame(cycleStep);
+}
+function stopCycle(){playing=false;lastTick=0;if(animationFrame)cancelAnimationFrame(animationFrame);$('playBtn').textContent='▶ Iniciar'}
+$('playBtn').addEventListener('click',()=>{if(playing){stopCycle();$('statusText').textContent='Ciclo solar pausado'}else{playing=true;$('playBtn').textContent='Ⅱ Pausar';$('statusText').textContent='Simulación diurna en ejecución';animationFrame=requestAnimationFrame(cycleStep)}});
+$('resetBtn').addEventListener('click',()=>{stopCycle();solarHour=7;setClock();setScenario('clear')});
+function csvExport(){
+ const p=latest||model(),nx=61,ny=61,xs=linspace(0,p.Lx,nx),ys=linspace(0,p.Ly,ny);
+ const rows=[['# SOLARLAB - Exportación de simulación'],['fecha_local',new Date().toLocaleString('es-MX')],['escenario','Configuración actual'],['alpha',p.alpha],['temperatura_C',p.T],['Lx_m',p.Lx],['Ly_m',p.Ly],['Imax_W_m2',C.Imax],['beta_C_inv',C.beta],['Tref_C',C.Tref],['a_m_inv2',C.a],['b_m_inv2',C.b],['K_W_m2',p.K],['maximo_frontera_W_m2',p.maxBoundary],['minimo_frontera_W_m2',p.minBoundary],['potencia_integrada_kW',p.totalKW],['energia_estimada_kWh_dia',dailyEnergy(p)],['det_H',p.det],[],['x_m','y_m','R_W_m2']];
+ ys.forEach(y=>xs.forEach(x=>rows.push([x.toFixed(4),y.toFixed(4),R(x,y,p.K,p).toFixed(6)])));
+ const csv='\uFEFF'+rows.map(r=>r.map(v=>{const s=String(v??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(',')).join('\n');
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='solarlab_matriz_azotea.csv';a.click();URL.revokeObjectURL(url);
+}
+async function pngExport(){
+ const id=activeTab==='surface'?'surfacePlot':activeTab==='heat'?'heatPlot':'slicePlot';
+ try{const url=await Plotly.toImage($(id),{format:'png',width:1800,height:1100,scale:2});const a=document.createElement('a');a.href=url;a.download='solarlab_'+activeTab+'.png';a.click()}
+ catch(e){alert('No se pudo exportar la gráfica. Comprueba que Plotly.js se haya cargado desde Internet.')}
+}
+$('csvBtn').addEventListener('click',csvExport);$('csvBtn2').addEventListener('click',csvExport);$('pngBtn').addEventListener('click',pngExport);$('pngBtn2').addEventListener('click',pngExport);
+render();setClock();
+})();
+</script>
+</body>
+</html>
